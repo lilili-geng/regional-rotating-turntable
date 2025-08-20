@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./reset.css">
+    <script src="https://cdn.jsdelivr.net/npm/sass.js@0.11.1/dist/sass.sync.min.js"></script>
+    <title>杭州大厦2025生日庆</title>
+    <style>
+        html,
+        body {
+            height: 100%;
+            background-color: rgb(119, 66, 189);
+        }
+
+        body {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 600px;
+            height: 600px;
+        }
+
+        .init-wheel {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: url("./images/init.png") no-repeat;
+            background-size: 100% 100%;
+            position: center center;
+            cursor: pointer;
+        }
+
+        .is-prize {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: url("./images/select.png") no-repeat;
+            background-size: 100% 100%;
+            position: center center;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .is-prize-box-image {
+            width: 100px;
+            height: auto;
+            display: block;
+            object-fit: contain;
+        }
+
+        .is-prize-box-text {
+            font-size: 20px;
+            color: #fff;
+            font-weight: bold;
+            text-align: center;
+        }
+
+
+        .wheel {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            overflow: hidden;
+            transform: rotate(0deg);
+            transition: transform 5s cubic-bezier(0.25, 1, 0.5, 1);
+            z-index: 1;
+        }
+
+        .wheel-two {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 560px;
+            height: 560px;
+            border-radius: 50%;
+            overflow: hidden;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+        }
+
+        .segment {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            top: 50%;
+            left: 50%;
+            transform-origin: 0% 0%;
+            box-sizing: border-box;
+            color: #fff;
+            font-weight: bold;
+            transition: background-color 0.2s;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .segment.highlight {
+            background-color: rgb(179, 223, 255) !important;
+            color: #000;
+        }
+
+        .center-button {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            /* cursor: pointer; */
+            z-index: 5;
+            overflow: hidden;
+            /* box-shadow: 0 0 10px rgba(0, 0, 0, 0.2); */
+        }
+
+        .center-button img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            display: block;
+            transform-origin: center center;
+        }
+
+        .segment-wrapper {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform-origin: center center;
+            z-index: 5;
+        }
+
+        .segment-wrapper img {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            left: -26px;
+        }
+
+        .segment-box-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform-origin: center center;
+            z-index: 5;
+        }
+
+        .segment-text {
+            color: #fff;
+            font-size: 14px;
+            text-align: center;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            /* 添加文字弧形排列样式 */
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            transform-origin: center center;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app">
+        <div class="wheel-container">
+
+            <template v-if="!isPrize">
+                <!-- 中间图 -->
+                <div class="init-wheel" v-if="!initTurntable" @click="initTurntable = true"></div>
+
+                <template v-else>
+                    <!-- 外圆 -->
+                    <div class="wheel">
+                        <div class="segment" v-for="(item, index) in prizes" :key="item.id" :style="{
+                        transform: `rotate(${index * segmentAngle}deg) skewY(${90 - segmentAngle}deg)`,
+                        backgroundColor: (index + 1) % 2 === 1 ? 'rgb(174,142,239)' : 'rgb(119,66,189)'
+                        }">
+                        </div>
+                    </div>
+
+                    <!-- 中间圆 -->
+                    <div class="wheel-two">
+                        <div class="segment" v-for="(item, index) in prizes" :key="index"
+                            :class="{highlight: index === highlightIndex}" :style="{
+                             transform: `rotate(${index * segmentAngle}deg) skewY(${90 - segmentAngle}deg)`,
+                             backgroundColor: (index + 1) % 2 === 1 ? 'rgb(119,66,189)' : 'rgb(174,142,239)'
+                         }">
+                            <img class="segment-img" :src="item.img" />
+                        </div>
+                    </div>
+
+                    <!-- 奖品图片 -->
+                    <div v-for="(item, index) in prizes" :key="item.id" class="segment-wrapper"
+                        :class="{highlight: index === highlightIndex}" :style="{
+                    transform: `rotate(${index * segmentAngle + segmentAngle/2}deg) translateY(-240px)`
+                    }">
+                        <img :src="item.img" :style="{ 
+                        transform: `rotate(360deg)`
+                    }" />
+                    </div>
+
+                    <div v-for="(item, index) in prizes" :key="item.id" class="segment-box-text"
+                        :class="{highlight: index === highlightIndex}" :style="{
+                    transform: `rotate(${index * segmentAngle + segmentAngle/2}deg) translateY(-300px)`
+                    }">
+                        <div class="segment-text" :style="{
+                        transform: `rotate(360deg)`,
+                        width: '80px',
+                        left: '-40px'
+                    }">
+
+                            {{ item.name }}
+                        </div>
+                    </div>
+
+                    <div class="center-button">
+                        <img src="./images/center-button.png" alt="开始">
+                    </div>
+                </template>
+            </template>
+
+            <template v-else>
+                <div class="is-prize" @click="isPrize = !isPrize">
+                    <img class="is-prize-box-image" :src="prizes[switchIndex].img" alt="开始">
+                    <div class="is-prize-box-text">{{prizes[switchIndex].name}}</div>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script>
+        const { createApp, ref, computed, onMounted, onUnmounted } = Vue;
+
+        createApp({
+            setup() {
+                const prizes = [
+                    { id: 1, name: '奖品1', img: './images/1.png' },
+                    { id: 2, name: '奖品2', img: './images/2.png' },
+                    { id: 3, name: '奖品3', img: './images/3.png' },
+                    { id: 4, name: '奖品4', img: './images/4.png' },
+                    { id: 5, name: '奖品5', img: './images/5.png' },
+                    { id: 6, name: '奖品6', img: './images/6.png' },
+                    { id: 7, name: '奖品7', img: './images/7.png' },
+                    { id: 8, name: '奖品8', img: './images/8.png' },
+                    { id: 9, name: '奖品9', img: './images/9.png' },
+                    { id: 10, name: '奖品10', img: './images/11.png' },
+                ];
+
+                const segmentAngle = 360 / prizes.length;
+                const highlightIndex = ref(6); // 动画控制
+                const switchIndex = ref(0); // 最终中奖下标，对应 prizes 数组
+                const initTurntable = ref(false);
+                const isPrize = ref(false);
+
+
+                let spinning = false;
+                let highlightTimer = null;
+
+                // 显示高亮的下标
+                const displayIndex = computed(() => highlightIndex.value % prizes.length);
+
+                /**
+                 * spinWheel 支持接口指定中奖 index
+                 * @param {number|null} targetIndex - 0~prizes.length-1, null 表示随机
+                 */
+                const spinWheel = (targetIndex = null) => {
+                    if (spinning) return;
+                    spinning = true;
+
+                    const laps = 3; // 转圈数
+                    const chosenIndex = targetIndex !== null ? targetIndex : Math.floor(Math.random() * prizes.length);
+                    switchIndex.value = chosenIndex; // 保存最终中奖下标
+                    const totalSteps = laps * prizes.length + chosenIndex;
+
+                    let step = 0;
+                    const startIndex = highlightIndex.value; // 从当前高亮开始
+                    highlightTimer = setInterval(() => {
+                        highlightIndex.value = (startIndex + step) % prizes.length;
+                        step++;
+
+                        if (step > totalSteps) {
+                            clearInterval(highlightTimer);
+                            setTimeout(() => {
+                                console.log(`恭喜你抽中：${prizes[switchIndex.value].name}`);
+                                isPrize.value = !isPrize.value
+                                spinning = false;
+                            }, 300);
+                        }
+                    }, 100);
+                };
+
+
+                // 全局监听回车键抽奖
+                const handleKeyDown = (e) => {
+                    console.log(e);
+                    console.log(e.key);
+                    console.log(initTurntable.value);
+                    if ((e.key === 'Enter' || e.code === 'Space') && initTurntable.value) {
+                        console.log(1);
+
+                        spinWheel(0);
+                    }
+                };
+
+                onMounted(() => {
+                    window.addEventListener('keydown', handleKeyDown);
+                });
+
+                onUnmounted(() => {
+                    window.removeEventListener('keydown', handleKeyDown);
+                });
+
+                return { prizes, segmentAngle, highlightIndex, displayIndex, spinWheel, initTurntable, isPrize, switchIndex };
+            }
+        }).mount('#app');
+    </script>
+
+
+</body>
+
+</html>
